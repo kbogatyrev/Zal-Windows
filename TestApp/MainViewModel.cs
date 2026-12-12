@@ -1175,6 +1175,11 @@ namespace ZalTestApp
 
         void ShowParticiple(CInflectionManaged inflection, EM_Subparadigm sp, ViewModelBase parent)
         {
+            if (null == m_BreadCrumbs)
+            {
+                m_BreadCrumbs = new LinkedList<ViewModelBase>();
+            }
+
             LexemeViewModel parentViewModel = (LexemeViewModel)parent;
 
             foreach (ViewPage viewPage in m_Pages)
@@ -1258,6 +1263,11 @@ namespace ZalTestApp
 
         public void ShowRegression(object obj)
         {
+            if (null == m_BreadCrumbs)
+            {
+                m_BreadCrumbs = new LinkedList<ViewModelBase>();
+            }
+
 //            m_MainModel.Clear();
 
             ViewPage rvp = new ViewPage("Тест", new LexemeViewModel(), new RegressionGridViewModel(m_MainModel));
