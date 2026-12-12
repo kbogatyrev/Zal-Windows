@@ -207,12 +207,21 @@ namespace ZalTestApp
         public MainModel()
         {
             m_Dictionary = new CDictionaryManaged();
+
+            m_dctHashToWordform = new Dictionary<string, Dictionary<string, List<CWordFormManaged>>>();
+            m_dctFormComments = new Dictionary<string, Dictionary<string, List<Tuple<string, string>>>>();
+            m_dctHashToEntry = new Dictionary<string, CInflectionManaged>();
+            m_dctStoredLexemes = new Dictionary<string, string>();
+            m_dctParses = new Dictionary<string, List<CWordFormManaged>>();
+            m_dctWordformToLexeme = new Dictionary<CWordFormManaged, CLexemeManaged>();
+            m_dctWordPosToParses = new Dictionary<int, List<CWordFormManaged>>();
+
             string sPath = Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + @"\Zal\ZalData.db3";
             var eRet = m_Dictionary.eSetDbPath(sPath);
             if (eRet != EM_ReturnCode.H_NO_ERROR)
             {
                 System.Windows.MessageBox.Show("Error: Main dictionary was not initialized.");
-                m_Dictionary = null;
+                m_bInitialized = false;
                 return;
             }
 
@@ -227,14 +236,6 @@ namespace ZalTestApp
 
 //            m_Dictionary.eGetVerifier(ref m_Verifier);
             //            m_Dictionary.eGetParser(ref m_Parser);
-
-            m_dctHashToWordform = new Dictionary<string, Dictionary<string, List<CWordFormManaged>>>();
-            m_dctFormComments = new Dictionary<string, Dictionary<string, List<Tuple<string, string>>>>();
-            m_dctHashToEntry = new Dictionary<string, CInflectionManaged>();
-            m_dctStoredLexemes = new Dictionary<string, string>();
-            m_dctParses = new Dictionary<string, List<CWordFormManaged>>();
-            m_dctWordformToLexeme = new Dictionary<CWordFormManaged, CLexemeManaged>();
-            m_dctWordPosToParses = new Dictionary<int, List<CWordFormManaged>>();
 
             m_bInitialized = true;
         }
@@ -557,13 +558,22 @@ return true;
 
         public EM_ReturnCode OpenDictionary(string sPath)
         {
+            if (m_Dictionary == null)
+            {
+                m_Dictionary = new CDictionaryManaged();
+            }
+
             Path = sPath;
             var eRet = m_Dictionary.eSetDbPath(Path);
             if (eRet != EM_ReturnCode.H_NO_ERROR)
             {
                 Path = "";
+                m_bInitialized = false;
                 System.Windows.MessageBox.Show("Unable to open dictionary.");
+                return eRet;
             }
+
+            m_bInitialized = true;
 
 
             // TODO:refactor & cleanup
